@@ -1,0 +1,14 @@
+# Compilados Java
+/out/
+*.class
+sources.txt
+
+# Datos locales del usuario
+/data/
+
+# Archivos de sistema / IDEs
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/

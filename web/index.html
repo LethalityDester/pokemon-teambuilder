@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokéBuilder — Gestor y Teambuilder Pokémon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="pokeball-logo" aria-hidden="true">
+        <span class="pb-top"></span>
+        <span class="pb-band"></span>
+        <span class="pb-dot"></span>
+      </div>
+      <div>
+        <h1>PokéBuilder</h1>
+        <p class="subtitle">Gestor y Generador Inteligente de Equipos por Juego</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btnSavedShortcut" class="btn btn-ghost" title="Ver equipos guardados">
+        <span>💾</span> Mis Equipos <span id="savedCountBadge" class="badge-pill">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Selector de Juego -->
+    <section class="panel game-selector-panel">
+      <div class="panel-header">
+        <div>
+          <h2>1. Elige tu Juego Pokémon</h2>
+          <p id="gameDescription" class="muted">Cargando juegos...</p>
+        </div>
+        <div id="gameMetaBadges" class="meta-badges"></div>
+      </div>
+      <div id="gameList" class="game-pills"></div>
+    </section>
+
+    <!-- Zona del Equipo Actual -->
+    <section class="panel team-panel">
+      <div class="team-header">
+        <div class="team-title-row">
+          <h2>2. Tu Equipo <span id="teamCountLabel" class="muted-count">(0/6)</span></h2>
+          <div id="miniScoreBadge" class="mini-score hidden">
+            <span class="mini-grade" id="miniGrade">-</span>
+            <div>
+              <div class="mini-score-label">Sinergia</div>
+              <div class="mini-score-val" id="miniScoreVal">0/100</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="generator-bar">
+          <div class="gen-controls">
+            <label class="control-item">
+              <span>Inicial</span>
+              <select id="selStarter">
+                <option value="ANY">Cualquiera</option>
+                <option value="FUEGO">Fuego</option>
+                <option value="AGUA">Agua</option>
+                <option value="PLANTA">Planta</option>
+                <option value="NONE">Sin inicial</option>
+              </select>
+            </label>
+            <label class="control-item">
+              <span>Estilo</span>
+              <select id="selStyle">
+                <option value="BALANCED">Equilibrado (Aventura)</option>
+                <option value="OFFENSIVE">Hiper-Ofensivo</option>
+                <option value="DEFENSIVE">Defensivo / Bulky</option>
+                <option value="RANDOM">Aleatorio Inteligente</option>
+              </select>
+            </label>
+            <label class="checkbox-item" title="Permitir incluir Pokémon legendarios al auto-generar">
+              <input type="checkbox" id="chkLegendaries" />
+              <span>Legendarios</span>
+            </label>
+          </div>
+
+          <div class="gen-actions">
+            <button id="btnGenerate" class="btn btn-primary">✨ Auto-Generar Equipo</button>
+            <button id="btnSaveOpen" class="btn btn-secondary">💾 Guardar</button>
+            <button id="btnExport" class="btn btn-ghost">📋 Exportar</button>
+            <button id="btnClear" class="btn btn-danger-ghost">🗑️ Limpiar</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="tip-line">
+        💡 Consejo: Pulsa el candado 🔒 en cualquier Pokémon para <strong>fijarlo</strong> y que <em>Auto-Generar</em> construya el resto del equipo alrededor de él.
+      </p>
+
+      <div id="teamGrid" class="team-grid"></div>
+    </section>
+
+    <!-- Navegación de Pestañas -->
+    <nav class="tabs-nav" role="tablist">
+      <button class="tab-btn active" data-tab="pokedex">📖 Pokédex del Juego</button>
+      <button class="tab-btn" data-tab="analysis">📊 Análisis y Debilidades</button>
+      <button class="tab-btn" data-tab="bosses">🏆 Gimnasios y Liga</button>
+      <button class="tab-btn" data-tab="saved">💾 Equipos Guardados</button>
+    </nav>
+
+    <!-- TAB 1: POKÉDEX -->
+    <section id="tab-pokedex" class="tab-panel active panel">
+      <div class="pokedex-toolbar">
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar Pokémon por nombre (ej. Garchomp, Charizard, Gardevoir)..." />
+        <select id="filterType" class="select-input">
+          <option value="">Todos los tipos</option>
+        </select>
+        <select id="filterRole" class="select-input">
+          <option value="">Todos los roles</option>
+          <option value="Atacante Físico">Atacante Físico</option>
+          <option value="Atacante Especial">Atacante Especial</option>
+          <option value="Veloz">Veloz</option>
+          <option value="Tanque">Tanque</option>
+          <option value="Equilibrado">Equilibrado</option>
+        </select>
+        <label class="checkbox-item">
+          <input type="checkbox" id="filterStarters" />
+          <span>Solo iniciales</span>
+        </label>
+      </div>
+      <div id="pokedexGrid" class="pokedex-grid"></div>
+    </section>
+
+    <!-- TAB 2: ANÁLISIS -->
+    <section id="tab-analysis" class="tab-panel panel">
+      <div class="analysis-top">
+        <div class="score-card">
+          <div class="grade-circle" id="analysisGrade">-</div>
+          <div class="score-info">
+            <h3>Puntuación de Sinergia</h3>
+            <div class="score-number"><span id="analysisScore">0</span><span>/100</span></div>
+            <div class="split-pills" id="splitPills"></div>
+          </div>
+        </div>
+
+        <div class="recs-card">
+          <h3>Diagnóstico del Equipo</h3>
+          <ul id="recsList" class="recs-list"></ul>
+        </div>
+      </div>
+
+      <div class="analysis-grid">
+        <div class="subpanel">
+          <h3>Estadísticas Medias del Equipo (BST medio: <span id="avgBstVal">0</span>)</h3>
+          <div id="avgStatsBars" class="stats-bars"></div>
+        </div>
+
+        <div class="subpanel">
+          <h3>Cobertura Ofensiva (Supereficaz por tipo)</h3>
+          <p class="muted small">Número de Pokémon de tu equipo que golpean x2/x4 a cada tipo.</p>
+          <div id="offenseGrid" class="coverage-grid"></div>
+        </div>
+      </div>
+
+      <div class="subpanel" style="margin-top: 1.25rem;">
+        <h3>Matriz Defensiva (Debilidades vs Resistencias)</h3>
+        <p class="muted small">Los tipos marcados en rojo indican debilidades acumuladas (3 o más Pokémon vulnerables).</p>
+        <div id="defenseGrid" class="defense-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GIMNASIOS Y LIGA -->
+    <section id="tab-bosses" class="tab-panel panel">
+      <div class="panel-header">
+        <div>
+          <h3>Enfrentamientos contra Líderes y Alto Mando</h3>
+          <p class="muted">Evaluación automática de tu equipo frente a los combates clave del juego seleccionado.</p>
+        </div>
+      </div>
+      <div id="bossesGrid" class="bosses-grid"></div>
+    </section>
+
+    <!-- TAB 4: EQUIPOS GUARDADOS -->
+    <section id="tab-saved" class="tab-panel panel">
+      <div class="panel-header">
+        <div>
+          <h3>Mis Equipos Guardados</h3>
+          <p class="muted">Se almacenan automáticamente en local (<code>data/teams.json</code> con el servidor Java o en tu navegador en la versión web).</p>
+        </div>
+      </div>
+      <div id="savedTeamsList" class="saved-teams-grid"></div>
+    </section>
+  </main>
+
+  <!-- Modal Detalle Pokémon -->
+  <div id="detailModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button class="modal-close" id="closeDetailModal">&times;</button>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Guardar Equipo -->
+  <div id="saveModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <button class="modal-close" id="closeSaveModal">&times;</button>
+      <h3>Guardar Equipo</h3>
+      <p class="muted small" style="margin-bottom: 1rem;">Guarda tu combinación actual para cargarla o editarla más adelante.</p>
+      <div class="form-group">
+        <label for="saveTeamName">Nombre del equipo</label>
+        <input type="text" id="saveTeamName" class="text-input" placeholder="Ej: Equipo Liga de Sinnoh" />
+      </div>
+      <div class="form-group">
+        <label for="saveTeamNotes">Notas (opcional)</label>
+        <textarea id="saveTeamNotes" class="text-input" rows="3" placeholder="Estrategia, objetos, objetivos..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelSaveBtn" class="btn btn-ghost">Cancelar</button>
+        <button id="confirmSaveBtn" class="btn btn-primary">💾 Guardar Equipo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="static-data.js"></script>
+  <script src="static-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
