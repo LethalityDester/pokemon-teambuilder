@@ -11,3 +11,6 @@ Aplicación web interactiva con backend en **Java 21** (sin dependencias externa
   - Candado (**🔒**) para fijar tus Pokémon favoritos y generar el resto alrededor de ellos.
 - **Análisis en tiempo real**: puntuación de sinergia (0–100 y rango `S`–`D`), estadísticas medias, balance Físico/Especial, matriz defensiva de debilidades/resistencias, cobertura ofensiva y emparejamientos contra cada Líder de Gimnasio y Alto Mando.
 - **Gestor de equipos**: guarda, carga, edita, elimina y exporta tus equipos al portapapeles.
+
+
+https://lethalitydester.github.io/pokemon-teambuilder/
